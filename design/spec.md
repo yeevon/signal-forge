@@ -9,10 +9,19 @@ An internal web app where engineers store test data files, find them again, and 
 | Layer | Technology |
 | --- | --- |
 | Front end | React |
-| Back end | Python (FastAPI) or C# (ASP.NET Core) |
+| Back end | Python (FastAPI) |
 | Database | PostgreSQL |
 
-Open question: which back-end language to use.
+## Decisions
+
+- No users or authentication.
+- Uploaded files are stored in PostgreSQL.
+- Only CSV files are accepted.
+- Maximum file size: 10 MB. Typical files are 2–5 MB. Larger files are rejected.
+- Run details are free text, with no fixed lists of values.
+- Required details: test date, test stand, test type, operator.
+- Optional details: part or engine tested, notes.
+- Test stand is the physical rig or facility. Test type is the kind of test (for example hot fire or vibration).
 
 ## Feature 1: Test data catalog
 
@@ -23,9 +32,12 @@ Expected outcomes:
 - A user can upload a CSV test data file.
 - At upload, the user records details about the run: test date, test stand, part or engine tested, test type, operator and notes.
 - A user can see every stored run in one list.
+- A user can download the original file, unchanged.
+
+Strech:
+
 - A user can filter the list by any recorded detail and search the notes.
 - A user can open a run to view its details.
-- A user can download the original file, unchanged.
 
 ## Feature 2: Data analysis
 
