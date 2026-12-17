@@ -1,0 +1,5 @@
+# React / Vite
+node_modules/
+dist/
+*.local
+*.log
