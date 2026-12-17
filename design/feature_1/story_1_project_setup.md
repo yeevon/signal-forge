@@ -5,7 +5,7 @@ As the developer, I want React, FastAPI and PostgreSQL running locally so I can 
 ## Tasks
 
 - [X] React app runs locally
-- [ ] FastAPI app runs locally
+- [X] FastAPI app runs locally
 - [ ] PostgreSQL runs locally
 - [ ] FastAPI connects to PostgreSQL
 

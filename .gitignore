@@ -3,3 +3,7 @@ node_modules/
 dist/
 *.local
 *.log
+
+# Python
+__pycache__/
+.venv/
