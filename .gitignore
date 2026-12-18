@@ -7,3 +7,6 @@ dist/
 # Python
 __pycache__/
 .venv/
+
+# Database
+*.env
