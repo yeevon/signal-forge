@@ -2,6 +2,21 @@
 
 Who did what on signal-forge. **Jose** = done by Jose. **Claude** = done by the Claude assistant. Explanations and reviews from Claude are listed as guidance; the code and setup that followed were written by Jose.
 
+## 2026-12-24
+
+### Jose
+- Removed the default Vite/React code, styles and icons.
+- Built the landing page: `Header` and `FileUpload` components, shown in `App.jsx`, with minimal styles in `App.css`.
+- Added browsing for and selecting a file to upload (the upload API comes in a later story).
+- Fixed the `Header` import/export mismatch, the header `flex` typo, and the form's `multipart/form-data` typo.
+- Story 2 (simple UI) complete.
+
+### Claude
+- Guidance: default vs named exports, header sizing, placing the button under the file input with flexbox, and the causes of the bugs above.
+- Set up Jest (with React Testing Library) and Playwright: config files, npm scripts, ESLint test globals and `.gitignore` entries.
+- Wrote the baseline tests: 9 unit tests (`Header`, `FileUpload`, `App`) and 2 Playwright tests (page loads, file selection). The form test caught the `multipart/form-data` typo.
+- Added `scripts/run-tests.sh` to run the unit and e2e tests from the repo root.
+
 ## 2026-12-23
 
 ### Jose

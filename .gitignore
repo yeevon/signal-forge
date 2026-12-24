@@ -4,6 +4,10 @@ dist/
 *.local
 *.log
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Python
 __pycache__/
 .venv/

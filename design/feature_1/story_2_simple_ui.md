@@ -4,10 +4,10 @@ As the developer, I want to create a simple React home page where user can initi
 
 ## Tasks
 
-- [ ] Delete React default code and icons
-- [ ] Create simple react landing page, minimal styles
-- [ ] Implement functionality to browse and select file for upload
-- [ ] Create react unit test and Playwright function test
+- [X] Delete React default code and icons
+- [X] Create simple react landing page, minimal styles
+- [X] Implement functionality to browse and select file for upload
+- [X] Create react unit test and Playwright function test
 
 ## Done when
 
