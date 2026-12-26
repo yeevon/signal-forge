@@ -16,7 +16,7 @@ class Settings:
             user = os.getenv("UN"),
             password = os.getenv("PW"),
             host = os.getenv("DB_HOST", "localhost"),
-            port = int(os.getenv("DB_PORT", 5432)),
+            port = int(os.getenv("DB_PORT", '5432')),
         )
         # Allow requests from your Vite dev server
         self.origins = [
