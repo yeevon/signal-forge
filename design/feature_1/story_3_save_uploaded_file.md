@@ -11,7 +11,7 @@ As the developer, I want to save the selected file to postgresql database.
 ## Done when
 
 - Test file is saved in DB
-- File validation to make sure correct file types and size limits
+- File validation to make sure correct file types (csv) and size limits
 - Unit and Playwright test have been updated
 
 ## Not in this story
