@@ -20,21 +20,49 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.schema_migrations (
-    version character varying NOT NULL
-);
-
-
---
 -- Name: test; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.test (
     id integer NOT NULL,
     message character varying(50)
+);
+
+
+--
+-- Name: raw_csv_file; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.raw_csv_file (
+    id bigint NOT NULL,
+    filename public.test NOT NULL,
+    file_size_bytes bigint NOT NULL,
+    sha256_hash character(64) NOT NULL,
+    file_content bytea NOT NULL,
+    uploaded_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: raw_csv_file_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.raw_csv_file ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.raw_csv_file_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.schema_migrations (
+    version character varying NOT NULL
 );
 
 
@@ -66,6 +94,14 @@ ALTER TABLE ONLY public.test ALTER COLUMN id SET DEFAULT nextval('public.test_id
 
 
 --
+-- Name: raw_csv_file raw_csv_file_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.raw_csv_file
+    ADD CONSTRAINT raw_csv_file_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: schema_migrations schema_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -93,4 +129,5 @@ ALTER TABLE ONLY public.test
 --
 
 INSERT INTO public.schema_migrations (version) VALUES
-    ('20261224023758');
+    ('20261224023758'),
+    ('20261226172344');
