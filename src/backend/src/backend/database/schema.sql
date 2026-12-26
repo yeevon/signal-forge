@@ -20,22 +20,12 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: test; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.test (
-    id integer NOT NULL,
-    message character varying(50)
-);
-
-
---
 -- Name: raw_csv_file; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.raw_csv_file (
     id bigint NOT NULL,
-    filename public.test NOT NULL,
+    filename text NOT NULL,
     file_size_bytes bigint NOT NULL,
     sha256_hash character(64) NOT NULL,
     file_content bytea NOT NULL,
@@ -63,6 +53,16 @@ ALTER TABLE public.raw_csv_file ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY
 
 CREATE TABLE public.schema_migrations (
     version character varying NOT NULL
+);
+
+
+--
+-- Name: test; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.test (
+    id integer NOT NULL,
+    message character varying(50)
 );
 
 
