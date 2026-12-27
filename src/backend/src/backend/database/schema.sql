@@ -48,6 +48,36 @@ ALTER TABLE public.raw_csv_file ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY
 
 
 --
+-- Name: run_data; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.run_data (
+    id bigint NOT NULL,
+    csv_file_id bigint NOT NULL,
+    run_date timestamp with time zone NOT NULL,
+    test_stand text NOT NULL,
+    test_type text NOT NULL,
+    tester text NOT NULL,
+    component_tested text,
+    notes text
+);
+
+
+--
+-- Name: run_data_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.run_data ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.run_data_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -102,6 +132,14 @@ ALTER TABLE ONLY public.raw_csv_file
 
 
 --
+-- Name: run_data run_data_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.run_data
+    ADD CONSTRAINT run_data_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: schema_migrations schema_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -118,6 +156,14 @@ ALTER TABLE ONLY public.test
 
 
 --
+-- Name: run_data fk_raw_csv_file; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.run_data
+    ADD CONSTRAINT fk_raw_csv_file FOREIGN KEY (csv_file_id) REFERENCES public.raw_csv_file(id) ON DELETE CASCADE;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -130,4 +176,5 @@ ALTER TABLE ONLY public.test
 
 INSERT INTO public.schema_migrations (version) VALUES
     ('20261224023758'),
-    ('20261226172344');
+    ('20261226172344'),
+    ('20261227231319');
