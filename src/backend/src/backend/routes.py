@@ -26,7 +26,7 @@ async def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
         raise HTTPException(status_code=404, detail="No data found")
 
 
-@router.post("/update")
+@router.post("/api/upload_file")
 async def upload(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile):
     if not (
         item.filename and 
