@@ -1,7 +1,9 @@
+import hashlib
+from datetime import UTC, datetime
 from typing import Annotated
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 
 from backend.config import settings
 
@@ -22,3 +24,30 @@ async def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
             _, output = result
             return output
         raise HTTPException(status_code=404, detail="No data found")
+
+
+@router.post("/update")
+async def upload(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile):
+    if not (
+        item.filename and 
+        item.filename.lower().endswith(".csv")
+    ): 
+        raise HTTPException(status_code=400, detail="Invalid file type must be a csv")
+
+    file_name = item.filename
+    file_size_bytes = item.size
+    file_content = await item.read()
+    sha256_hash = hashlib.sha256(file_content).hexdigest()
+    upload_at = datetime.now(UTC)
+
+    QUERY =(
+        "INSERT INTO raw_csv_file "
+        "(filename, file_size_bytes, sha256_hash, file_content, uploaded_at) "
+        "VALUES (%s, %s, %s, %s, %s)"
+    )
+
+    try:
+        with db.cursor() as cur:
+            cur.execute(QUERY, (file_name, file_size_bytes, sha256_hash, file_content, upload_at))
+    except psycopg.Error as e:
+        raise HTTPException(status_code=500, detail="Could not save file") from e

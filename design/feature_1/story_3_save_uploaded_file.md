@@ -5,7 +5,7 @@ As the developer, I want to save the selected file to postgresql database.
 ## Tasks
 
 - [X] Create new table with data types to store test files
-- [ ] Create endpoint to post to new database table
+- [X] Create endpoint to post to new database table
 - [ ] Connect submit button to new end point
 
 ## Done when
