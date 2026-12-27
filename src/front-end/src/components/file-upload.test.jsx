@@ -21,13 +21,24 @@ describe('FileUpload rendered HTML', () => {
     expect(screen.getByRole('button', { name: 'Upload' })).toHaveAttribute('type', 'submit')
   })
 
-  test('form is set up to send files', () => {
-    const { container } = render(<FileUpload />)
+  test('sends the seledcted file to the api', async () => {
+    const user = userEvent.setup()
+    window.alert = jest.fn()
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ detail: 'test error'}),
+    })
+    render(<FileUpload />)
+    const file = csvFile('run_1.csv')
 
-    // A <form> with no accessible name has no role, so find it by tag.
-    const form = container.querySelector('form')
-    expect(form).toHaveAttribute('method', 'post')
-    expect(form).toHaveAttribute('enctype', 'multipart/form-data')
+    await user.upload(screen.getByLabelText('Select test file:'), file)
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+
+    const [url, options] = fetch.mock.calls[0]
+    expect(url).toBe('http://localhost:8000/api/upload_file')
+    expect(options.method).toBe('Post')
+    expect(options.body.get('item').name).toBe('run_1.csv')
+    expect(window.alert).toHaveBeenCalled()
   })
 })
 

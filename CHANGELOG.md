@@ -2,6 +2,35 @@
 
 Who did what on signal-forge. **Jose** = done by Jose. **Claude** = done by the Claude assistant. Explanations and reviews from Claude are listed as guidance; the code and setup that followed were written by Jose.
 
+## 2026-12-27
+
+### Jose
+
+- Added the 415 (not a CSV) and 413 (over 10 MB) checks to the upload endpoint.
+- Upload page: success and error alerts, showing the reason the API sends, and a refresh to clear the input.
+- Replaced the old form unit test with one that checks the file is sent to the API.
+
+### Claude
+
+- Guidance: status codes, showing API errors on the page, and the example the new unit test is based on. Fixed a URL typo in that test.
+- Wrote the API tests: 6 pytest tests in `src/backend/tests/` that use a fake database.
+- Wrote 3 Playwright tests: successful upload, wrong file type, and no file selected.
+- Added the API tests to `scripts/run-tests.sh`.
+
+## 2026-12-26
+
+### Jose
+
+- Wrote Story 3 (save uploaded file).
+- Added the `raw_csv_file` table migration.
+- Split the back end into `config.py`, `routes.py` and `main.py`.
+- Built the upload endpoint, which saves the file, its size and its SHA-256 hash to Postgres.
+- Connected the upload form to the endpoint.
+
+### Claude
+
+- Guidance: `BYTEA` vs `TEXT`, how dbmate tracks migrations, what goes in config, routes, schemas and services, safe SQL parameters, and the causes of the migration and 422 errors.
+
 ## 2026-12-24
 
 ### Jose

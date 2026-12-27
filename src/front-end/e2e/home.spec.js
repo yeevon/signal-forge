@@ -25,3 +25,50 @@ test('user can browse and select a file', async ({ page }) => {
   // Browsers hide the real folder and always report C:\fakepath\<name>.
   await expect(page.getByLabel('Select test file:')).toHaveValue(/run_1\.csv$/)
 })
+
+// The tests below need the backend and Postgres running (scripts/dev-start-up.sh).
+// The messages are browser alerts, so collect them and click OK on each one.
+function collectAlerts(page) {
+  const alerts = []
+  page.on('dialog', async (dialog) => {
+    alerts.push(dialog.message())
+    await dialog.accept()
+  })
+  return alerts
+}
+
+test('uploading a csv shows a success message and clears the input', async ({ page }) => {
+  const alerts = collectAlerts(page)
+  const input = page.getByLabel('Select test file:')
+
+  await input.setInputFiles({
+    name: 'e2e_run.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('time,temp\n0,21.5\n'),
+  })
+  await page.getByRole('button', { name: 'Upload' }).click()
+
+  await expect.poll(() => alerts).toEqual(['Upload successful'])
+  await expect(input).toHaveValue('')
+})
+
+test('uploading a file that is not a csv shows the reason', async ({ page }) => {
+  const alerts = collectAlerts(page)
+
+  await page.getByLabel('Select test file:').setInputFiles({
+    name: 'photo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('not a csv'),
+  })
+  await page.getByRole('button', { name: 'Upload' }).click()
+
+  await expect.poll(() => alerts).toEqual(['Error: Invalid file type must be a csv'])
+})
+
+test('clicking Upload with no file asks for one', async ({ page }) => {
+  const alerts = collectAlerts(page)
+
+  await page.getByRole('button', { name: 'Upload' }).click()
+
+  await expect.poll(() => alerts).toEqual(['Error: Please select a file first.'])
+})

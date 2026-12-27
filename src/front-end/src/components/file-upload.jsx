@@ -9,29 +9,30 @@ function FileUpload() {
 
     const upload_file = async (event) => {
         event.preventDefault();
-       
-        if (!selectedFile) {
-            alert("Please select a file first.")
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append("item", selectedFile);
-
         try {
+            if (!selectedFile) {
+                throw new Error("Please select a file first.")
+            }
+
+            const formData = new FormData();
+            formData.append("item", selectedFile);
+
             const response = await fetch("http://localhost:8000/api/upload_file", {
                 method: "Post",
                 body: formData
             });
 
             if (!response.ok) {
-                throw new Error(`Upload fail: ${response.status}`);
+                const body = await response.json()
+                throw new Error(body.detail);
             }
-            // TOOD: display on page upoad was successful and clear input
-
+            alert("Upload successful")
             console.log("Success: File has been uploaded")
+            window.location.reload()
         } catch (e) {
-            console.error("Error uploading file:", e);
+            var message = e
+            alert(message)
+            console.error(message);
         }
     }
 
