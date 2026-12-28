@@ -1,4 +1,5 @@
 import hashlib
+import logging
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -9,7 +10,7 @@ from psycopg.rows import TupleRow
 from backend.config import settings
 
 router = APIRouter()
-
+logger = logging.getLogger(__name__)
 
 @router.get("/api/health")
 def health_check():
@@ -33,7 +34,7 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
             "INSERT INTO raw_csv_file "
             "(filename, file_size_bytes, sha256_hash, file_content, uploaded_at) "
             "VALUES (%s, %s, %s, %s, %s) "
-            "RETURNING id"
+            "RETURNING id;"
         )
 
     if not (
@@ -60,7 +61,9 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
                 raise RuntimeError("Unable to get DB ID for last upload")
             return id[0]
     except psycopg.Error as e:
-            raise HTTPException(status_code=500, detail="Could not save file") from e
+            message = "Could not save file"
+            logger.exception(message)
+            raise HTTPException(status_code=500, detail=message) from e
 
 async def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get_db)], run_data: dict):
     QUERY =(
@@ -81,7 +84,9 @@ async def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get
                 run_data['notes']
             ))
     except psycopg.Error as e:
-        raise HTTPException(status_code=500, detail="Could not update run data") from e
+        message = "Could not update run data"
+        logger.exception(message)
+        raise HTTPException(status_code=500, detail=message) from e
        
 
 @router.post("/api/upload_file")
@@ -110,4 +115,6 @@ async def upload(
         
         await update_run_data(db, run_data)
     except psycopg.Error as e:
-        raise HTTPException(status_code=500, detail="DB update failed") from e
+        message = "DB update failed"
+        logger.exception(message)
+        raise HTTPException(status_code=500, detail=message) from e
