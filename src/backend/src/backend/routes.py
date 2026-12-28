@@ -18,7 +18,7 @@ def health_check():
 
 
 @router.get("/")
-async def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
+def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
     with db.cursor() as cur:
         cur.execute("SELECT id, message FROM test;")
         result =  cur.fetchone()
@@ -28,7 +28,7 @@ async def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
         raise HTTPException(status_code=404, detail="No data found")
 
 
-async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile) -> int:
+def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile) -> int:
     FILE_SIZE_LIMIT = 10_485_760
     QUERY =(
             "INSERT INTO raw_csv_file "
@@ -48,7 +48,7 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
     
     file_name = item.filename
     file_size_bytes = item.size
-    file_content = await item.read()
+    file_content = item.file.read()
     sha256_hash = hashlib.sha256(file_content).hexdigest()
     upload_at = datetime.now(UTC)
 
@@ -65,7 +65,7 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
             logger.exception(message)
             raise HTTPException(status_code=500, detail=message) from e
 
-async def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get_db)], run_data: dict):
+def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get_db)], run_data: dict):
     QUERY =(
         "INSERT INTO run_data "
         "(csv_file_id, run_date, test_stand, test_type, tester, component_tested, notes) "
@@ -90,7 +90,7 @@ async def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get
        
 
 @router.post("/api/upload_file")
-async def upload(
+def upload(
         db: Annotated[psycopg.Connection, Depends(settings.get_db)], 
         item: UploadFile, 
         run_date: Annotated[datetime, Form()],
@@ -102,7 +102,7 @@ async def upload(
     ):
 
     try: 
-        fk_id = await upload_test_file(db=db, item=item)
+        fk_id = upload_test_file(db=db, item=item)
         run_data ={
             'csv_file_id': fk_id,
             'run_date': run_date,
@@ -113,7 +113,7 @@ async def upload(
             'notes': notes
         }
         
-        await update_run_data(db, run_data)
+        update_run_data(db, run_data)
     except psycopg.Error as e:
         message = "DB update failed"
         logger.exception(message)
