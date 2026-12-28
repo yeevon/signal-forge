@@ -27,7 +27,7 @@ body {
 .file-upload {
   box-sizing: border-box; /* Includes padding and border in the width */
   width: 100%;
-  max-width: 400px;       /* Prevents the box from getting too wide */
+  max-width: 700px;       /* Prevents the box from getting too wide */
   margin: 30px auto;      /* Centers the box horizontally with top/bottom spacing */
   padding: 24px;          /* Space between the border and inner content */
   background-color: #c7c076;
@@ -35,7 +35,7 @@ body {
   border-radius: 8px;     /* Rounds the corners */
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* Subtle drop shadow */
   font-weight: 600;
-  font-size: larger;
+  font-size: medium;
 }
 
 .upload-form {
@@ -43,4 +43,19 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
+}
+
+.date-time {
+  display: flex;
+  flex-direction: row;
+  gap: 15px
+}
+
+.run-time-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.run-time-data input {
+  margin: 7px;
 }
