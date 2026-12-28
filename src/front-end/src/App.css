@@ -24,18 +24,23 @@ body {
   margin-top: 20px;
 }
 
-.file-upload {
+.app-body {
   box-sizing: border-box; /* Includes padding and border in the width */
   width: 100%;
   max-width: 700px;       /* Prevents the box from getting too wide */
   margin: 30px auto;      /* Centers the box horizontally with top/bottom spacing */
-  padding: 24px;          /* Space between the border and inner content */
+  padding: 5px;          /* Space between the border and inner content */
   background-color: #c7c076;
   border: 1px solid #e0e0e0;
   border-radius: 8px;     /* Rounds the corners */
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* Subtle drop shadow */
   font-weight: 600;
   font-size: medium;
+}
+.file-upload {
+/* Includes padding and border in the width */    /* Prevents the box from getting too wide */        /* Space between the border and inner content */
+  background-color: #c7c076;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* Subtle drop shadow */
 }
 
 .upload-form {

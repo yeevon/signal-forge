@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 function FileUpload() {
-    const [selectedFile, setSelectedFile] = useState(null);
+    const [selectedFile, setSelectedFile] = useState("");
     // Format must be "YYYY-MM-DDTHH:mm"
-    const [dateTime, setDateTime] = useState(null);
-    const [testStand, setTestStand] = useState(null);
-    const [testType, setTestType] = useState(null);
-    const [tester, setTester] = useState(null);
+    const [dateTime, setDateTime] = useState("");
+    const [testStand, setTestStand] = useState("");
+    const [testType, setTestType] = useState("");
+    const [tester, setTester] = useState("");
     const [componentTested, setComponentTested] = useState("");
     const [notes, setNotes] = useState("");
 
@@ -74,7 +74,7 @@ function FileUpload() {
                         required
                     />
                     <input
-                        id="test-type"
+                        id="type"
                         type="text"
                         value={testType}
                         onChange={(e) => setTestType(e.target.value)}

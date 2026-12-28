@@ -1,7 +1,8 @@
 import './App.css'
 import {BrowserRouter as Router, Routes, Route} from 'react-router-dom'
-import Header from './components/header'
+import DisplayData from './components/display-test-data'
 import FileUpload from './components/file-upload'
+import Header from './components/header'
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <Header />
         <main className='app-body'>
           <FileUpload />
+          <DisplayData />
         </main>
       </div>
     </Router>
