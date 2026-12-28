@@ -32,9 +32,9 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
     QUERY =(
             "INSERT INTO raw_csv_file "
             "(filename, file_size_bytes, sha256_hash, file_content, uploaded_at) "
-            "VALUES (%s, %s, %s, %s, %s)"
+            "VALUES (%s, %s, %s, %s, %s) "
+            "RETURNING id"
         )
-    GET_ID = "SELECT id FROM raw_csv_file WHERE file_size_bytes=%s AND uploaded_at=%s"
 
     if not (
             item.filename and 
@@ -55,7 +55,6 @@ async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.ge
         with db.cursor() as cur:
             cur.execute(QUERY, (file_name, file_size_bytes, sha256_hash, file_content, upload_at))
 
-            cur.execute(GET_ID, (file_size_bytes, upload_at))
             id: TupleRow | None = cur.fetchone()
             if not id:
                 raise RuntimeError("Unable to get DB ID for last upload")
