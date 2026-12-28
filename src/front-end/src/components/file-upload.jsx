@@ -7,8 +7,8 @@ function FileUpload() {
     const [testStand, setTestStand] = useState(null);
     const [testType, setTestType] = useState(null);
     const [tester, setTester] = useState(null);
-    const [componentTested, setComponentTested] = useState(null);
-    const [notes, setNotes] = useState(null);
+    const [componentTested, setComponentTested] = useState("");
+    const [notes, setNotes] = useState("");
 
     const get_file = (event) => {
         setSelectedFile(event.target.files[0])
