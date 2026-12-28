@@ -43,81 +43,86 @@ function DisplayData() {
 
     return (
         <div className="display-run-data">
+            <h2>Stored runs</h2>
             <form className="search-parameters" onSubmit={search}>
-                <div className="file-name">
-                    <label htmlFor="file-name">File Name:</label>
-                    <input 
-                        type="text"
-                        id="file-name"
-                        value={fileName}
-                        onChange={(e) => setFileName(e.target.value)}
-                    />
-                </div>
-                <div className="run-date">
-                    <label htmlFor="run-date">Run Date:</label>
-                    <input 
-                        type="datetime-local"
-                        id="run-date"
-                        value={runDate}
-                        onChange={(e) => setRunDate(e.target.value)}
-                    />
-                </div>
-                <div className="test-stand">
-                    <label htmlFor="test-stand">Test Stand:</label>
-                    <input 
-                        type="text"
-                        id="test-stand"
-                        value={testStand}
-                        onChange={(e) => setTestStand(e.target.value)}
-                    />
-                </div>
-                <div className="test-type">
-                    <label htmlFor="test-type">Test Type:</label>
-                    <input 
-                        type="text"
-                        id="test-type"
-                        value={testType}
-                        onChange={(e) => setTestType(e.target.value)}
-                    />
-                </div>
-                <div className="tester">
-                    <label htmlFor="tester">Operator:</label>
-                    <input 
-                        type="text"
-                        id="tester"
-                        value={tester}
-                        onChange={(e) => setTester(e.target.value)}
-                    />
-                </div>
-                <div className="component-tested">
-                    <label htmlFor="component-tested">Component Tested:</label>
-                    <input 
-                        type="text"
-                        id="component-tested"
-                        value={component}
-                        onChange={(e) => setComponent(e.target.value)}
-                    />
+                <div className="form-grid">
+                    <div className="field">
+                        <label htmlFor="file-name">File Name:</label>
+                        <input 
+                            type="text"
+                            id="file-name"
+                            value={fileName}
+                            onChange={(e) => setFileName(e.target.value)}
+                        />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="run-date">Run Date:</label>
+                        <input 
+                            type="datetime-local"
+                            id="run-date"
+                            value={runDate}
+                            onChange={(e) => setRunDate(e.target.value)}
+                        />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="test-stand">Test Stand:</label>
+                        <input 
+                            type="text"
+                            id="test-stand"
+                            value={testStand}
+                            onChange={(e) => setTestStand(e.target.value)}
+                        />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="test-type">Test Type:</label>
+                        <input 
+                            type="text"
+                            id="test-type"
+                            value={testType}
+                            onChange={(e) => setTestType(e.target.value)}
+                        />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="tester">Operator:</label>
+                        <input 
+                            type="text"
+                            id="tester"
+                            value={tester}
+                            onChange={(e) => setTester(e.target.value)}
+                        />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="component-tested">Component Tested:</label>
+                        <input 
+                            type="text"
+                            id="component-tested"
+                            value={component}
+                            onChange={(e) => setComponent(e.target.value)}
+                        />
+                    </div>
                 </div>
                 <button id="search-btn" type="submit">Search</button>
             </form>
-            <table className="data-table">
-                <thead>
-                    <tr>
-                        {headers.map((header) => (
-                            <th key={header}>{header}</th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {testData.map((row, rowIndex) => (
-                        <tr key={row.id ?? rowIndex}>
+            <div className="table-wrapper">
+                <table className="data-table">
+                    <thead>
+                        <tr>
                             {headers.map((header) => (
-                                <td key={header}>{row[header]}</td>
+                                <th key={header}>{header}</th>
                             ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {testData.map((row, rowIndex) => (
+                            <tr key={row.id ?? rowIndex}>
+                                {headers.map((header) => (
+                                    <td key={header}>{row[header]}</td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </div>
     ) 
 }

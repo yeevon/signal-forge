@@ -52,9 +52,10 @@ function FileUpload() {
     }
 
     return <div className="file-upload">
+        <h2>Upload a test run</h2>
         <form className="upload-form" onSubmit={upload_file}>
-            <div className="run-data">
-                <div className="date-time">
+            <div className="form-grid">
+                <div className="field">
                     <label htmlFor="run-time">Enter Time and Date Test was Executed:</label>
                     <input 
                         id="run-time" 
@@ -64,7 +65,8 @@ function FileUpload() {
                         required
                     />
                 </div>
-                <div className="run-time-data">
+                <div className="field">
+                    <label htmlFor="stand">Test Stand:</label>
                     <input 
                         id="stand" 
                         type="text" 
@@ -73,6 +75,9 @@ function FileUpload() {
                         placeholder="Enter Test Stand..."
                         required
                     />
+                </div>
+                <div className="field">
+                    <label htmlFor="type">Test Type:</label>
                     <input
                         id="type"
                         type="text"
@@ -81,6 +86,9 @@ function FileUpload() {
                         placeholder="Enter Test Type..."
                         required
                     />
+                </div>
+                <div className="field">
+                    <label htmlFor="operator">Operator:</label>
                     <input
                         id="operator"
                         type="text"
@@ -89,6 +97,9 @@ function FileUpload() {
                         placeholder="Enter Operator Name..."
                         required
                     />
+                </div>
+                <div className="field">
+                    <label htmlFor="component">Component Tested:</label>
                     <input
                         id="component"
                         type="text"
@@ -96,6 +107,9 @@ function FileUpload() {
                         onChange={(e) => setComponentTested(e.target.value)}
                         placeholder="Enter name of the component tested..."
                     />
+                </div>
+                <div className="field field-wide">
+                    <label htmlFor="note">Notes:</label>
                     <textarea
                         id="note"
                         value={notes}
@@ -105,10 +119,10 @@ function FileUpload() {
                         placeholder="Enter testing notes..."
                     />
                 </div>
-            </div>
-            <div className="test-file">
-                <label htmlFor="file-upload">Select test file:</label>
-                <input type="file" id="file-upload" name="uploaded_file" onChange={get_file} />
+                <div className="field field-wide">
+                    <label htmlFor="file-upload">Select test file:</label>
+                    <input type="file" id="file-upload" name="uploaded_file" onChange={get_file} />
+                </div>
             </div>
             <button id="upload-btn" type="submit">Upload</button>
         </form>
