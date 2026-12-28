@@ -17,17 +17,6 @@ def health_check():
     return {"status": "ok", "message": "FastAPI is connected"}
 
 
-@router.get("/")
-def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
-    with db.cursor() as cur:
-        cur.execute("SELECT id, message FROM test;")
-        result =  cur.fetchone()
-        if result:
-            _, output = result
-            return output
-        raise HTTPException(status_code=404, detail="No data found")
-
-
 def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile) -> int:
     FILE_SIZE_LIMIT = 10_485_760
     QUERY =(
