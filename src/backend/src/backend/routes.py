@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from psycopg.rows import TupleRow
 
 from backend.config import settings
 
@@ -26,19 +27,19 @@ async def root(db: Annotated[psycopg.Connection, Depends(settings.get_db)]):
         raise HTTPException(status_code=404, detail="No data found")
 
 
-@router.post("/api/upload_file")
-async def upload(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile):
+async def upload_test_file(db: Annotated[psycopg.Connection, Depends(settings.get_db)], item: UploadFile) -> int:
     FILE_SIZE_LIMIT = 10_485_760
     QUERY =(
             "INSERT INTO raw_csv_file "
             "(filename, file_size_bytes, sha256_hash, file_content, uploaded_at) "
             "VALUES (%s, %s, %s, %s, %s)"
         )
-    
+    GET_ID = "SELECT id FROM raw_csv_file WHERE file_size_bytes=%s AND uploaded_at=%s"
+
     if not (
-        item.filename and 
-        item.filename.lower().endswith(".csv")
-    ): 
+            item.filename and 
+            item.filename.lower().endswith(".csv")
+        ): 
         raise HTTPException(status_code=415, detail="Invalid file type must be a csv")
 
     if item.size and item.size > FILE_SIZE_LIMIT:
@@ -53,5 +54,61 @@ async def upload(db: Annotated[psycopg.Connection, Depends(settings.get_db)], it
     try:
         with db.cursor() as cur:
             cur.execute(QUERY, (file_name, file_size_bytes, sha256_hash, file_content, upload_at))
+
+            cur.execute(GET_ID, (file_size_bytes, upload_at))
+            id: TupleRow | None = cur.fetchone()
+            if not id:
+                raise RuntimeError("Unable to get DB ID for last upload")
+            return id[0]
     except psycopg.Error as e:
-        raise HTTPException(status_code=500, detail="Could not save file") from e
+            raise HTTPException(status_code=500, detail="Could not save file") from e
+
+async def update_run_data(db: Annotated[psycopg.Connection, Depends(settings.get_db)], run_data: dict):
+    QUERY =(
+        "INSERT INTO run_data "
+        "(csv_file_id, run_date, test_stand, test_type, tester, component_tested, notes) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s);"
+    )
+
+    try:
+        with db.cursor() as cur:
+            cur.execute(QUERY, (
+                run_data['csv_file_id'],
+                run_data['run_date'],
+                run_data['test_stand'],
+                run_data['test_type'],
+                run_data['tester'],
+                run_data['component'],
+                run_data['notes']
+            ))
+    except psycopg.Error as e:
+        raise HTTPException(status_code=500, detail="Could not update run data") from e
+       
+
+@router.post("/api/upload_file")
+async def upload(
+        db: Annotated[psycopg.Connection, Depends(settings.get_db)], 
+        item: UploadFile, 
+        run_date: Annotated[datetime, Form()],
+        test_stand: Annotated[str, Form()],
+        test_type: Annotated[str, Form()],
+        tester: Annotated[str, Form()],
+        component_tested: Annotated[str | None, Form()] = None,
+        notes: Annotated[str | None, Form()] = None
+    ):
+
+    try: 
+        fk_id = await upload_test_file(db=db, item=item)
+        run_data ={
+            'csv_file_id': fk_id,
+            'run_date': run_date,
+            'test_stand': test_stand,
+            'test_type': test_type,
+            'tester': tester,
+            'component': component_tested,
+            'notes': notes
+        }
+        
+        await update_run_data(db, run_data)
+    except psycopg.Error as e:
+        raise HTTPException(status_code=500, detail="DB update failed") from e
