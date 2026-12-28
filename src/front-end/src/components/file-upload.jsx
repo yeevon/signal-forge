@@ -55,7 +55,7 @@ function FileUpload() {
         <form className="upload-form" onSubmit={upload_file}>
             <div className="run-data">
                 <div className="date-time">
-                    <label htmlFor="run-date">Enter Time and Date Test was Executed:</label>
+                    <label htmlFor="run-time">Enter Time and Date Test was Executed:</label>
                     <input 
                         id="run-time" 
                         type="datetime-local" 
