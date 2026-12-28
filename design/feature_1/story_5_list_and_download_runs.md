@@ -4,8 +4,8 @@ As the developer, I want the user to see every stored run in one list and downlo
 
 ## Tasks
 
-- [ ] Create endpoint that returns all stored runs with their run details and file name
-- [ ] Create endpoint to download the original file
+- [X] Create endpoint that returns all stored runs with their run details and file name
+- [X] Create endpoint to download the original file
 - [ ] Display the list of runs on the UI
 - [ ] Make the file name a link that downloads the file
 - [ ] Update unit, API and Playwright tests

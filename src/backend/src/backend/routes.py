@@ -2,10 +2,11 @@ import hashlib
 import logging
 from datetime import UTC, datetime
 from typing import Annotated
+from urllib.parse import quote
 
 import psycopg
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
-from psycopg.rows import TupleRow
+from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
+from psycopg.rows import TupleRow, dict_row
 
 from backend.config import settings
 
@@ -90,20 +91,87 @@ def upload(
         notes: Annotated[str | None, Form()] = None
     ):
 
-    try: 
-        fk_id = upload_test_file(db=db, item=item)
-        run_data ={
-            'csv_file_id': fk_id,
-            'run_date': run_date,
-            'test_stand': test_stand,
-            'test_type': test_type,
-            'tester': tester,
-            'component': component_tested,
-            'notes': notes
+    fk_id = upload_test_file(db=db, item=item)
+    run_data ={
+        'csv_file_id': fk_id,
+        'run_date': run_date,
+        'test_stand': test_stand,
+        'test_type': test_type,
+        'tester': tester,
+        'component': component_tested,
+        'notes': notes
+    }
+    update_run_data(db, run_data)
+
+
+@router.get("/api/get_data")
+def get_data(
+        db: Annotated[psycopg.Connection, Depends(settings.get_db)],
+        file_name: str | None = None,
+        run_date: datetime | None = None,
+        test_stand: str | None = None,
+        test_type: str | None = None,
+        tester: str | None = None,
+        component: str | None = None
+    ) -> list:
+    query = [(
+        "SELECT rcf.id, rd.run_date, rcf.filename, rd.test_stand, rd.test_type, rd.component_tested, rd.tester, rd.notes "
+        "FROM raw_csv_file AS rcf "
+        "INNER JOIN run_data AS rd "
+        "ON rcf.id = rd.csv_file_id"
+        )
+    ]
+
+    search_params = {
+        'rcf.filename': file_name, 
+        'rd.run_date': run_date, 
+        'rd.test_stand': test_stand, 
+        'rd.test_type': test_type, 
+        'rd.tester': tester, 
+        'rd.component_tested': component
         }
-        
-        update_run_data(db, run_data)
+    for k, v in search_params.items():
+        if v:
+            if len(query) == 1:
+                q = f" WHERE {k}=%({k})s"
+                query.append(q)
+            else:
+                q = f" AND {k}=%({k})s"
+                query.append(q)
+    query.append(';')
+    q = "".join(query)
+
+    try:
+        with db.cursor(row_factory=dict_row) as cur:
+            cur.execute(q, search_params) # type: ignore
+            return  cur.fetchall()
     except psycopg.Error as e:
-        message = "DB update failed"
+        message = "Unable to retieve any data"
         logger.exception(message)
-        raise HTTPException(status_code=500, detail=message) from e
+        raise HTTPException(status_code=400, detail=message) from e
+
+@router.get("/api/download_test")
+def dowload_test(db: Annotated[psycopg.Connection, Depends(settings.get_db)], id: int):
+    QUERY = (
+            "SELECT filename, file_content "
+            "FROM raw_csv_file "
+            "WHERE id=%s"
+        )
+    try:
+        with db.cursor() as cur:
+            cur.execute(QUERY, [id])
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="File not found")
+            file_name, file_content = row
+            return Response(
+                content=file_content,
+                media_type="text/csv",
+                headers={"content-Description": f"attachment; filename*=UTF-8''{quote(file_name)}"}
+            )
+
+            
+    except psycopg.Error as e:
+        message = "Error retrieving file"
+        logger.exception(message)
+        raise HTTPException(status_code=400, detail=message) from e
