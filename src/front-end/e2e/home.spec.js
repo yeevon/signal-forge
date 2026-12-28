@@ -37,10 +37,18 @@ function collectAlerts(page) {
   return alerts
 }
 
+async function fillRequiredFields(page) {
+  await page.getByLabel('Enter Time and Date Test was Executed:').fill('2026-12-27T15:30')
+  await page.getByPlaceholder('Enter Test Stand...').fill('Stand A')
+  await page.getByPlaceholder('Enter Test Type...').fill('hot fire')
+  await page.getByPlaceholder('Enter Operator Name...').fill('Sam')
+}
+
 test('uploading a csv shows a success message and clears the input', async ({ page }) => {
   const alerts = collectAlerts(page)
   const input = page.getByLabel('Select test file:')
 
+  await fillRequiredFields(page)
   await input.setInputFiles({
     name: 'e2e_run.csv',
     mimeType: 'text/csv',
@@ -55,6 +63,7 @@ test('uploading a csv shows a success message and clears the input', async ({ pa
 test('uploading a file that is not a csv shows the reason', async ({ page }) => {
   const alerts = collectAlerts(page)
 
+  await fillRequiredFields(page)
   await page.getByLabel('Select test file:').setInputFiles({
     name: 'photo.png',
     mimeType: 'image/png',
@@ -68,7 +77,30 @@ test('uploading a file that is not a csv shows the reason', async ({ page }) => 
 test('clicking Upload with no file asks for one', async ({ page }) => {
   const alerts = collectAlerts(page)
 
+  await fillRequiredFields(page)
   await page.getByRole('button', { name: 'Upload' }).click()
 
   await expect.poll(() => alerts).toEqual(['Error: Please select a file first.'])
+})
+
+test('leaving a required field empty stops the upload and points to the field', async ({ page }) => {
+  const uploads = []
+  page.on('request', (request) => {
+    if (request.url().includes('/api/upload_file')) uploads.push(request.url())
+  })
+  const testStand = page.getByPlaceholder('Enter Test Stand...')
+
+  await fillRequiredFields(page)
+  await testStand.fill('')
+  await page.getByLabel('Select test file:').setInputFiles({
+    name: 'e2e_run.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('time,temp\n0,21.5\n'),
+  })
+  await page.getByRole('button', { name: 'Upload' }).click()
+
+  // The browser moves to the empty field and shows its own "fill out this field" message.
+  await expect(testStand).toBeFocused()
+  expect(await testStand.evaluate((field) => field.validity.valueMissing)).toBe(true)
+  expect(uploads).toEqual([])
 })

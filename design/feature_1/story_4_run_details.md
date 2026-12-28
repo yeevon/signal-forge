@@ -7,7 +7,7 @@ As the developer, I want the user to enter run details with the test file so eac
 - [X] Add columns to the database table for the run details
 - [X] Update upload endpoint to accept and save the run details
 - [X] Add run detail fields to the upload form
-- [ ] Update unit, API and Playwright tests
+- [X] Update unit, API and Playwright tests
 
 ## Run details
 

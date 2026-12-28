@@ -9,6 +9,11 @@ Who did what on signal-forge. **Jose** = done by Jose. **Claude** = done by the 
 - Added the 415 (not a CSV) and 413 (over 10 MB) checks to the upload endpoint.
 - Upload page: success and error alerts, showing the reason the API sends, and a refresh to clear the input.
 - Replaced the old form unit test with one that checks the file is sent to the API.
+- Wrote Story 4 (run details).
+- Added the `run_data` table migration, linked to the uploaded file.
+- Updated the upload endpoint to accept and save the run details.
+- Added the run detail fields to the upload form, sent them to the endpoint, and adjusted the layout to fit.
+- Fixed the date label not being connected to its field, and empty component and notes fields being saved as the text "null".
 
 ### Claude
 
@@ -16,6 +21,8 @@ Who did what on signal-forge. **Jose** = done by Jose. **Claude** = done by the 
 - Wrote the API tests: 6 pytest tests in `src/backend/tests/` that use a fake database.
 - Wrote 3 Playwright tests: successful upload, wrong file type, and no file selected.
 - Added the API tests to `scripts/run-tests.sh`.
+- Guidance for Story 4: the JSX error in the date field, matching `htmlFor` to `id`, and why `FormData` turns null into text.
+- Updated the unit, API and Playwright tests for the run details, and added new ones for missing required fields, empty optional fields, and a database error while saving run details.
 
 ## 2026-12-26
 
