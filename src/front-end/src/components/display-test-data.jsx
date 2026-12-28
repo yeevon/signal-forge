@@ -36,8 +36,8 @@ function DisplayData() {
             }
             setTestData(await response.json())
         } catch (e) {
-            alert(e)
-            console.error(e)
+            alert(e.message);
+            console.error(e);
         } 
     };
 

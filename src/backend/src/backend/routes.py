@@ -167,7 +167,7 @@ def dowload_test(db: Annotated[psycopg.Connection, Depends(settings.get_db)], id
             return Response(
                 content=file_content,
                 media_type="text/csv",
-                headers={"content-Description": f"attachment; filename*=UTF-8''{quote(file_name)}"}
+                headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(file_name)}"}
             )
 
             
