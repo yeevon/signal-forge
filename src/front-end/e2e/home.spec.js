@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -44,20 +45,55 @@ async function fillRequiredFields(page) {
   await page.getByPlaceholder('Enter Operator Name...').fill('Sam')
 }
 
-test('uploading a csv shows a success message and clears the input', async ({ page }) => {
+test('an uploaded csv can be found in the list and downloaded unchanged', async ({ page }) => {
   const alerts = collectAlerts(page)
   const input = page.getByLabel('Select test file:')
+  const fileName = `e2e_run_${Date.now()}.csv` // Unique, so the search finds only this run.
+  const content = 'time,temp\n0,21.5\n'
 
+  // Upload: shows a success message, then the page reloads and clears the input.
   await fillRequiredFields(page)
   await input.setInputFiles({
-    name: 'e2e_run.csv',
+    name: fileName,
     mimeType: 'text/csv',
-    buffer: Buffer.from('time,temp\n0,21.5\n'),
+    buffer: Buffer.from(content),
   })
   await page.getByRole('button', { name: 'Upload' }).click()
-
   await expect.poll(() => alerts).toEqual(['Upload successful'])
   await expect(input).toHaveValue('')
+
+  // Search: shows only this run.
+  await page.getByLabel('File Name:').fill(fileName)
+  await page.getByRole('button', { name: 'Search' }).click()
+  const rows = page.locator('.data-table tbody tr')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText(fileName)
+  const id = await rows.first().getByRole('cell').first().textContent()
+
+  // Download: same name and content as the uploaded file.
+  await page.getByLabel('Enter Test ID:').fill(id)
+  const downloadStarted = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download' }).click()
+  const download = await downloadStarted
+  expect(download.suggestedFilename()).toBe(fileName)
+  expect(await readFile(await download.path(), 'utf8')).toBe(content)
+})
+
+test('downloading an id that does not exist shows the reason', async ({ page }) => {
+  const alerts = collectAlerts(page)
+
+  await page.getByLabel('Enter Test ID:').fill('999999999')
+  await page.getByRole('button', { name: 'Download' }).click()
+
+  await expect.poll(() => alerts).toEqual(['File not found'])
+})
+
+test('clicking Download with no id asks for one', async ({ page }) => {
+  const alerts = collectAlerts(page)
+
+  await page.getByRole('button', { name: 'Download' }).click()
+
+  await expect.poll(() => alerts).toEqual(['Must enter an test id to download file'])
 })
 
 test('uploading a file that is not a csv shows the reason', async ({ page }) => {

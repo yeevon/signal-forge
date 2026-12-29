@@ -1,17 +1,12 @@
 import hashlib
 from datetime import UTC, datetime
-from unittest.mock import MagicMock
 
 import psycopg
 import pytest
-from fastapi.testclient import TestClient
-
-from backend.config import settings
-from backend.main import app
+from conftest import FILE_ID
 
 URL = "/api/upload_file"
 TEN_MB = 10 * 1024 * 1024
-FILE_ID = 7
 RUN_DETAILS = {
     "run_date": "2026-12-27T15:30:00Z",
     "test_stand": "Stand A",
@@ -20,23 +15,6 @@ RUN_DETAILS = {
     "component_tested": "Engine 1",
     "notes": "Nominal run",
 }
-
-
-@pytest.fixture
-def cursor():
-    """Stands in for the database cursor, so no test touches Postgres."""
-    db = MagicMock()
-    app.dependency_overrides[settings.get_db] = lambda: db
-    cur = db.cursor.return_value.__enter__.return_value
-    cur.fetchone.return_value = (FILE_ID,)
-    yield cur
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def client(cursor):
-    # No "with" here: that would open the real connection pool.
-    return TestClient(app)
 
 
 def upload(client, name, content, details=RUN_DETAILS):

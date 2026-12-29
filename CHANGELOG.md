@@ -2,6 +2,27 @@
 
 Who did what on signal-forge. **Jose** = done by Jose. **Claude** = done by the Claude assistant. Explanations and reviews from Claude are listed as guidance; the code and setup that followed were written by Jose.
 
+## 2026-12-28
+
+### Jose
+
+- Built the search endpoint, which returns stored runs and filters them by any run detail except notes.
+- Built the download endpoint, which returns the original file under its original name.
+- Added the search form and results table to the page.
+- Added the download form, which saves the file under the name the API sends.
+
+### Claude
+
+- Guidance: safe SQL parameters, sending search filters in the URL, showing results in React, and how a file download works from JavaScript.
+- Restyled the page in `App.css`: a card for each section, a shared form grid and table styles. Added the headings and labels that go with it.
+- Wrote the Story 5 file from Jose's planned steps, and the partial search backlog story.
+- Wrote the API and unit tests for search and download, and one integration test per endpoint against the real database.
+- Updated the Playwright tests to cover upload, search and download together, plus the download error messages.
+- Wrote the portfolio suggestions in the backlog.
+- Wrote `scripts/project-setup.sh`, and fixed `scripts/init_db.sh` to use the names in `.env`.
+- Added the missing `psycopg` pool package to `pyproject.toml`.
+- Wrote the README.
+
 ## 2026-12-27
 
 ### Jose
